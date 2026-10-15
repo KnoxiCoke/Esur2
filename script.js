@@ -2425,6 +2425,7 @@ arrest: [
   const acuteOutput = document.getElementById("acuteOutput");
   const switchOutput = document.getElementById("switchOutput");
   const tryptaseOutput = document.getElementById("tryptaseOutput");
+  let tryptaseResult = null;
   const nihrOutput = document.getElementById("nihrOutput");
 
   const icmCard = document.getElementById("icmCard");
@@ -2872,10 +2873,63 @@ ${renderAcuteList(content.arrest)}
     `;
   }
 
+  function compareTryptaseDecimals(baselineRaw, acuteRaw) {
+    // Compare acute - (12/10 * baseline) - 2 with zero, using the full input
+    // decimals. No binary rounding, fixed decimal-place limit or epsilon.
+    const decimal = (raw) => {
+      const [mantissa, exponent = "0"] = raw.toLowerCase().split("e");
+      const [whole, fraction = ""] = mantissa.split(".");
+      return { coefficient: BigInt(whole + fraction), exponent: BigInt(exponent) - BigInt(fraction.length) };
+    };
+    const baseline = decimal(baselineRaw);
+    let terms = [decimal(acuteRaw),
+      { coefficient: -12n * baseline.coefficient, exponent: baseline.exponent - 1n },
+      { coefficient: -2n, exponent: 0n }];
+    const order = ({ coefficient, exponent }) =>
+      BigInt((coefficient < 0n ? -coefficient : coefficient).toString().length) + exponent;
+
+    // At most three signed terms. Combine adjacent decimal orders exactly.
+    // A term >= two orders above the others dominates their combined magnitude.
+    // This avoids allocating billions of zeros for inputs such as 1e-1000000000.
+    while (true) {
+      terms = terms.filter(term => term.coefficient !== 0n);
+      if (!terms.length) return true;
+      terms.sort((a, b) => order(a) > order(b) ? -1 : order(a) < order(b) ? 1 : 0);
+      if (terms.length === 1 || order(terms[0]) - order(terms[1]) >= 2n) {
+        return terms[0].coefficient > 0n;
+      }
+      const [a, b] = terms.splice(0, 2);
+      const exponent = a.exponent < b.exponent ? a.exponent : b.exponent;
+      terms.push({ coefficient: a.coefficient * 10n ** (a.exponent - exponent)
+        + b.coefficient * 10n ** (b.exponent - exponent), exponent });
+    }
+  }
+
+  function invalidateTryptaseResult() {
+    tryptaseResult = null;
+    if (!tryptaseOutput) return;
+    tryptaseOutput.dataset.state = "pending";
+    renderTryptase();
+  }
+
   function renderTryptase() {
     if (!tryptaseOutput) return;
     if (tryptaseOutput.dataset.state === "result") {
-      calcTryptase();
+      if (!tryptaseResult ||
+          tryptaseResult.baselineRaw !== document.getElementById("baseline")?.value?.trim() ||
+          tryptaseResult.acuteRaw !== document.getElementById("acute")?.value?.trim()) {
+        invalidateTryptaseResult();
+        return;
+      }
+      const { threshold, acute, baseline, significant } = tryptaseResult;
+      tryptaseOutput.innerHTML = `
+      <div><strong>${escapeHtml(t("tryptase_threshold"))}:</strong> ${fmt(threshold)} ng/mL</div>
+      <div><strong>${escapeHtml(t("tryptase_acute"))}:</strong> ${fmt(acute)} ng/mL</div>
+      <div><strong>${escapeHtml(t("tryptase_baseline"))}:</strong> ${fmt(baseline)} ng/mL</div>
+      <div class="hint" style="margin-top:10px">${escapeHtml(t("tryptase_formula"))}</div>
+      <div style="margin-top:10px"><strong>${escapeHtml(significant ? t("tryptase_positive") : t("tryptase_negative"))}</strong></div>
+      <div class="hint" style="margin-top:10px">${escapeHtml(t("tryptase_note"))}</div>
+    `;
       return;
     }
     if (tryptaseOutput.dataset.state === "invalid") {
@@ -2890,6 +2944,7 @@ ${renderAcuteList(content.arrest)}
 
   function calcTryptase() {
     if (!tryptaseOutput) return;
+    tryptaseResult = null;
 
     const baselineRaw = document.getElementById("baseline")?.value?.trim() ?? "";
     const acuteRaw = document.getElementById("acute")?.value?.trim() ?? "";
@@ -2910,18 +2965,10 @@ ${renderAcuteList(content.arrest)}
     }
 
     const threshold = (1.2 * baseline) + 2;
-    const significant = acute >= threshold;
-
-    tryptaseOutput.innerHTML = `
-      <div><strong>${escapeHtml(t("tryptase_threshold"))}:</strong> ${fmt(threshold)} ng/mL</div>
-      <div><strong>${escapeHtml(t("tryptase_acute"))}:</strong> ${fmt(acute)} ng/mL</div>
-      <div><strong>${escapeHtml(t("tryptase_baseline"))}:</strong> ${fmt(baseline)} ng/mL</div>
-      <div class="hint" style="margin-top:10px">${escapeHtml(t("tryptase_formula"))}</div>
-      <div style="margin-top:10px"><strong>${escapeHtml(significant ? t("tryptase_positive") : t("tryptase_negative"))}</strong></div>
-      <div class="hint" style="margin-top:10px">${escapeHtml(t("tryptase_note"))}</div>
-    `;
-
+    const significant = compareTryptaseDecimals(baselineRaw, acuteRaw);
+    tryptaseResult = { baselineRaw, acuteRaw, baseline, acute, threshold, significant };
     tryptaseOutput.dataset.state = "result";
+    renderTryptase();
   }
 
   function renderNihr() {
@@ -3371,13 +3418,7 @@ ${renderAcuteList(content.arrest)}
 }
 
   function refreshComputedModulesAfterLanguageChange() {
-    const baselineVal = document.getElementById("baseline")?.value ?? "";
-    const acuteVal = document.getElementById("acute")?.value ?? "";
-    if (baselineVal !== "" && acuteVal !== "") {
-      calcTryptase();
-    } else {
-      renderTryptase();
-    }
+    renderTryptase();
 
     renderNihr();
     renderChanges();
@@ -3454,6 +3495,7 @@ ${renderAcuteList(content.arrest)}
 
     document.querySelectorAll(".nihr-check").forEach((el) => (el.checked = false));
 
+    tryptaseResult = null;
     if (tryptaseOutput) {
       delete tryptaseOutput.dataset.state;
       tryptaseOutput.innerHTML = "";
@@ -3560,6 +3602,13 @@ if (stickyDisclaimer) {
   // Tryptase calculator
   const calcBtn = document.getElementById("calcTryptase");
   if (calcBtn) calcBtn.addEventListener("click", calcTryptase);
+  ["baseline", "acute"].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener("input", invalidateTryptaseResult);
+      input.addEventListener("change", invalidateTryptaseResult);
+    }
+  });
 
 
 
