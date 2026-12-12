@@ -2912,8 +2912,30 @@ ${renderAcuteList(content.arrest)}
     renderTryptase();
   }
 
+  // One output node. Only the existing invalid state belongs next to the fields.
+  function positionTryptaseOutput() {
+    const card = document.getElementById("tryptaseCard");
+    if (!card) return;
+    const invalid = tryptaseOutput.dataset.state === "invalid";
+    for (const label of document.querySelectorAll(".tryptase-label")) {
+      const input = label.control;
+      label.textContent = input.placeholder;
+      if (invalid) input.setAttribute("aria-describedby", tryptaseOutput.id);
+      else input.removeAttribute("aria-describedby");
+    }
+    card.hidden = invalid;
+    if (invalid) {
+      tryptaseOutput.setAttribute("role", "alert");
+      document.getElementById("calcTryptase").before(tryptaseOutput);
+    } else {
+      tryptaseOutput.removeAttribute("role");
+      if (tryptaseOutput.parentElement !== card) card.append(tryptaseOutput);
+    }
+  }
+
   function renderTryptase() {
     if (!tryptaseOutput) return;
+    positionTryptaseOutput();
     if (tryptaseOutput.dataset.state === "result") {
       if (!tryptaseResult ||
           tryptaseResult.baselineRaw !== document.getElementById("baseline")?.value?.trim() ||
@@ -3277,20 +3299,50 @@ ${renderAcuteList(content.arrest)}
     }
   }
 
+  const topicToggle = document.getElementById("topicToggle");
+  const topicCount = document.getElementById("topicCount");
+  function setTopicList(open) {
+    topicToggle.setAttribute("aria-expanded", String(open));
+  }
+  if (topicToggle) {
+    topicToggle.addEventListener("click", () => setTopicList(topicToggle.getAttribute("aria-expanded") !== "true"));
+    document.getElementById("resetBtn").addEventListener("click", () => setTopicList(false));
+    changesSearchInput.addEventListener("input", () => setTopicList(!!changesSearchInput.value.trim()));
+    topicToggle.parentElement.addEventListener("keydown", event => {
+      if (event.defaultPrevented || event.key !== "Escape" || !topicToggle.offsetWidth ||
+          topicToggle.getAttribute("aria-expanded") !== "true") return;
+      setTopicList(false);
+      topicToggle.focus();
+    });
+  }
+
   function attachChangeEvents(attachTopics = true) {
     if (attachTopics) {
       changesSummaryGrid.querySelectorAll("[data-change-topic]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.selectedChangeId = btn.dataset.changeTopic;
           renderChanges({ preserveTopics: true });
+          if (topicToggle.offsetWidth) {
+            setTopicList(false);
+            topicToggle.focus({ preventScroll: true });
+            if (topicToggle.getBoundingClientRect().top < readingArea().top) {
+              topicToggle.scrollIntoView({ block: "start", behavior: "instant" });
+            }
+          }
         });
       });
     }
 
     document.querySelectorAll("[data-change-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const change = getVisibleChanges().find(item => item.id === state.selectedChangeId);
+        if (!change) return;
         state.changesMode = btn.dataset.changeMode;
-        renderChanges();
+        changesList.querySelectorAll("[data-change-mode]").forEach(control => {
+          control.classList.toggle("active", control === btn);
+        });
+        changesList.querySelector(".change-detail__body").innerHTML =
+          state.changesMode === "action" ? renderActionBody(change) : renderCompareBody(change);
       });
     });
   }
@@ -3301,6 +3353,12 @@ ${renderAcuteList(content.arrest)}
     updateChangeControlButtons();
 
     const visible = getVisibleChanges();
+    const de = state.lang === "de";
+    const caption = state.changesSearch.trim()
+      ? (de ? "Treffer" : "Results")
+      : (de ? "Alle Themen" : "All topics");
+    topicToggle.textContent = topicCount.textContent = caption + " (" + visible.length + ")";
+    topicToggle.disabled = !visible.length;
 
     if (!visible.length) {
       changesSummaryGrid.innerHTML = "";
@@ -3314,8 +3372,9 @@ ${renderAcuteList(content.arrest)}
 
     const selected = visible.find((change) => change.id === state.selectedChangeId) || visible[0];
 
-    const keepTopics = preserveTopics && changesSummaryGrid.children.length === visible.length &&
-      visible.every((change, index) => changesSummaryGrid.children[index].dataset.changeTopic === change.id);
+    const topics = changesSummaryGrid.querySelectorAll("[data-change-topic]");
+    const keepTopics = preserveTopics && topics.length === visible.length &&
+      visible.every((change, index) => topics[index].dataset.changeTopic === change.id);
     if (keepTopics) {
       changesSummaryGrid.querySelectorAll("[data-change-topic]").forEach((btn) => {
         const isSelected = btn.dataset.changeTopic === state.selectedChangeId;
@@ -3617,6 +3676,15 @@ if (stickyDisclaimer) {
   const resetBtn = document.getElementById("resetBtn");
   if (resetBtn) resetBtn.addEventListener("click", resetAll);
 
+  function refreshLanguageView() {
+    const openTopic = changesList?.querySelector(".change-sources[open]")?.closest("[data-change-card]")?.dataset.changeCard;
+    renderAll();
+    refreshComputedModulesAfterLanguageChange();
+    const card = changesList?.querySelector("[data-change-card]");
+    const sources = card?.querySelector(".change-sources");
+    if (openTopic && card?.dataset.changeCard === openTopic && sources) sources.open = true;
+  }
+
   const langEn = document.getElementById("lang-en");
   const langDe = document.getElementById("lang-de");
 
@@ -3625,8 +3693,7 @@ if (stickyDisclaimer) {
       state.lang = "en";
       langEn.classList.add("active");
       if (langDe) langDe.classList.remove("active");
-      renderAll();
-      refreshComputedModulesAfterLanguageChange();
+      refreshLanguageView();
     });
   }
 
@@ -3635,8 +3702,7 @@ if (stickyDisclaimer) {
       state.lang = "de";
       langDe.classList.add("active");
       if (langEn) langEn.classList.remove("active");
-      renderAll();
-      refreshComputedModulesAfterLanguageChange();
+      refreshLanguageView();
     });
   }
 
@@ -3735,4 +3801,102 @@ if (stickyDisclaimer) {
   document.addEventListener("click", syncSelection);
   if (changesSearchInput) changesSearchInput.addEventListener("input", syncSelection);
   // End Package A
+
+  if (document.getElementById("tryptaseCard")) {
+    calcBtn.addEventListener("click", () => {
+      if (tryptaseOutput.dataset.state !== "invalid") return;
+      const area = readingArea();
+      if (tryptaseOutput.getBoundingClientRect().top < area.top ||
+          calcBtn.getBoundingClientRect().bottom > area.bottom) {
+        tryptaseOutput.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    });
+  }
+
+  // These renderers already distinguish prompts and outputs. No case rules here.
+  function initResultNavigation(output, ready) {
+    const card = output?.closest(".card");
+    if (!card) return;
+    const section = card.closest(".subview");
+    const title = card.querySelector(".card__title");
+    title.tabIndex = -1;
+    title.setAttribute("role", "heading");
+    title.setAttribute("aria-level", "2");
+
+    const jump = document.createElement("button");
+    const back = document.createElement("button");
+    jump.type = back.type = "button";
+    jump.className = "acute-nav result-jump";
+    back.className = "acute-nav result-back";
+    jump.setAttribute("aria-controls", output.id);
+    title.after(back);
+    section.append(jump);
+    let last = null;
+
+    function measure() {
+      if (views.hsr.hidden || section.hidden || back.hidden) {
+        jump.hidden = true;
+        return;
+      }
+      const { top, bottom } = readingArea();
+      const inView = card.getBoundingClientRect().top >= top &&
+        output.getBoundingClientRect().top + parseFloat(getComputedStyle(output).lineHeight) <= bottom;
+      if (inView && document.activeElement === jump) title.focus({ preventScroll: true });
+      jump.hidden = inView;
+    }
+
+    function sync(event) {
+      const target = event?.target.closest("[data-seg], .nihr-check");
+      if (target && section.contains(target)) last = target;
+      if (!ready()) last = null;
+      jump.textContent = state.lang === "de" ? "Zum Ergebnis" : "Go to result";
+      back.textContent = state.lang === "de" ? "Zurück zur Auswahl" : "Back to selection";
+      back.hidden = !ready();
+      if (last && last.closest(".card") !== jump.parentElement) last.closest(".card").append(jump);
+      measure();
+    }
+    jump.addEventListener("click", () => {
+      title.focus({ preventScroll: true });
+      window.scrollBy({ top: card.getBoundingClientRect().top - readingArea().top - 10, behavior: "instant" });
+      measure();
+    });
+    back.addEventListener("click", () => {
+      const choice = last || section.querySelector("[data-seg].active");
+      if (!choice) return;
+      choice.focus({ preventScroll: true });
+      choice.scrollIntoView({ block: "center", behavior: "instant" });
+      measure();
+    });
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-seg], [data-hsr-tab], [data-main-nav], .langswitch__btn, #resetBtn")) sync(event);
+    });
+    section.addEventListener("change", sync);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
+    new ResizeObserver(measure).observe(section);
+    sync();
+  }
+
+  initResultNavigation(flowOutput, () => flowPrompt.hidden);
+  initResultNavigation(switchOutput, () => !!switchOutput.querySelector("strong"));
+  initResultNavigation(nihrOutput, () => !nihrOutput.closest(".card").hidden);
+
+  // Reuse the active translated tab name when the module row leaves the screen.
+  const moduleRow = document.querySelector(".hsr-subnav");
+  if (moduleRow) {
+    const brand = document.querySelector(".topbar__left");
+    const home = document.querySelector('[data-main-nav="hsr"]');
+    function orient() {
+      const current = moduleRow.querySelector("[aria-current=true]");
+      const show = !views.hsr.hidden && current && current.getBoundingClientRect().top < readingArea().top;
+      for (const element of [brand, home]) {
+        if (show) element.dataset.module = current.textContent;
+        else delete element.dataset.module;
+      }
+    }
+    document.addEventListener("click", orient);
+    window.addEventListener("scroll", orient, { passive: true });
+    window.addEventListener("resize", orient);
+    orient();
+  }
 });

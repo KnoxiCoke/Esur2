@@ -265,12 +265,14 @@
       </div>
       <div class="card">
         <div class="card__title" data-i18n="enter_values">Enter values</div>
+        <label class="tryptase-label" for="baseline"></label>
         <input type="number" id="baseline" inputmode="decimal" aria-label="Baseline tryptase in ng/mL" placeholder="Baseline (ng/mL)" />
+        <label class="tryptase-label" for="acute"></label>
         <input type="number" id="acute" inputmode="decimal" aria-label="Acute tryptase in ng/mL" placeholder="Acute (ng/mL)" />
         <button class="btn" id="calcTryptase" type="button" data-i18n="calculate">Calculate</button>
       </div>
 
-      <div class="card card--output">
+      <div class="card card--output" id="tryptaseCard">
         <div class="card__title" data-i18n="result">Result</div>
         <div class="output" id="tryptaseOutput"></div>
       </div>
@@ -362,6 +364,8 @@
             spellcheck="false"
           />
         </div>
+        <button type="button" id="topicToggle" aria-expanded="false" aria-controls="changesSummaryGrid"></button>
+        <div id="topicCount" role="status"></div>
         <div class="changes-grid changes-topic-list" id="changesSummaryGrid" aria-live="polite"></div>
       </aside>
 

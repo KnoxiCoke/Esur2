@@ -3203,28 +3203,36 @@ html[lang="de"] #hsr-tab-nihr::before {
 
   #view-changes .changes-topic-search { margin-bottom: 9px; }
 
-  #view-changes #changesSummaryGrid {
-    display: flex !important;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
+  #topicCount { display: none; }
+  #view-changes #topicToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    color: #e8eef8;
+    background: #13283d;
+    border: 1px solid #607c95;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    scroll-margin-top: 75px;
   }
-
-  #view-changes #changesSummaryGrid::-webkit-scrollbar { display: none; }
-
-  #view-changes .change-topic {
-    width: auto;
-    min-width: max-content;
-    grid-template-columns: 17px auto 7px;
-    min-height: 38px;
-    padding: 7px 9px;
+  #topicToggle:not(:disabled)::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin: 0 3px 3px;
   }
-
-  #view-changes .change-topic__title {
-    max-width: 220px;
-    font-size: 11px;
-  }
+  #topicToggle[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: -3px; }
+  #view-changes #topicToggle[aria-expanded="false"] ~ #changesSummaryGrid { display: none !important; }
+  #view-changes #changesSummaryGrid { margin-top: 6px; gap: 2px; }
+  #view-changes .change-topic { min-height: 40px; padding: 6px 9px; }
+  #view-changes .change-topic__title { font-size: 12px; }
 
   #view-changes .changes-detail-pane { padding: 16px 13px 18px; }
   #view-changes .change-detail__title { font-size: 20px; }
@@ -3462,3 +3470,119 @@ input:not([type="checkbox"]):not(:focus) {
 }
 
 #hsr-tab-switch #switchOutput > .hint:last-child:empty { margin-top: 0 !important; }
+
+/* Independent abbreviation help beside controls. */
+button .abbr-term { text-decoration: none; cursor: inherit; }
+.abbr-tooltip { white-space: pre-line; }
+.abbr-pair { display: flex; align-items: stretch; min-width: 0; gap: 3px; }
+.abbr-pair > :first-child { flex: 1 1 auto; min-width: 0; }
+.switch-type .abbr-pair { flex: 1 1 0; }
+#hsr-tab-nihr .abbr-pair { flex: 1 1 120px; }
+.abbr-help {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  align-self: center;
+  min-height: 40px;
+  padding: 0;
+  color: #b6dced;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: help;
+}
+.abbr-help::before {
+  content: "";
+  background: radial-gradient(circle at 50% 24%, currentColor 1.2px, transparent 1.4px),
+    linear-gradient(currentColor, currentColor) center 68% / 2px 6px no-repeat;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+}
+.abbr-help:is(:hover, [aria-expanded=true]) { background: #203950; }
+.hsr-subnav .abbr-pair { flex: 0 0 auto; }
+.hsr-subnav .abbr-help { outline-offset: -2px; }
+@media (max-width: 620px) {
+  .hsr-subnav .abbr-pair { grid-column: span 2; }
+  .hsr-subnav .abbr-pair .seg__btn { padding-inline: 3px !important; }
+}
+#topicToggle { display: none; }
+#topicCount { font-size: 12px; font-weight: 700; color: #aec3d7; margin: 0 0 9px 5px; }
+#view-changes .change-topic.active { box-shadow: inset 3px 0 #8bdcf0 !important; }
+#view-changes .change-topic__title { overflow-wrap: anywhere; }
+
+.tryptase-label { font-size: 13px; font-weight: 650; color: #c5d1dc; }
+#hsr-tab-tryptase input::placeholder { color: transparent; }
+#tryptaseOutput[data-state="invalid"] {
+  padding: 8px 10px;
+  border-left: 3px solid #c5d1dc;
+  background: #18273a;
+  border-radius: 6px;
+}
+#tryptaseOutput[data-state="invalid"] .hint {
+  color: #f2f7fb;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Use existing navigation space instead of obscuring results or instructions. */
+.result-back { margin-bottom: 12px; background: transparent; border-color: #66839b; font-size: 13px; }
+.result-jump {
+  position: fixed;
+  z-index: 51;
+  top: 10px;
+  left: calc(50% + 88px);
+  min-height: 40px;
+  padding: 6px;
+  width: 112px;
+  font-size: 13px;
+}
+@media (min-width: 769px) and (max-width: 899px) {
+  body:has(.result-jump:not([hidden])) .bottomnav { margin-left: -20px; }
+  .result-jump { left: calc(50% + 53px); width: 104px; font-size: 12px; }
+}
+@media (max-width: 768px) {
+  body:has(.result-jump:not([hidden])) .bottomnav { padding-right: 126px; }
+  .result-jump { inset: auto 8px calc(6px + env(safe-area-inset-bottom)) auto; }
+}
+/* Keep browser anchoring from following re-rendered output across the grid. */
+#hsr-tab-nihr, #hsr-tab-switch, #hsr-tab-guidance { overflow-anchor: none; }
+#hsr-tab-nihr:has([data-seg].active):not(:has(.card--output:not([hidden])))
+  .card:has([data-seg]):not(:has([data-seg].active)) > .card__title {
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 8px;
+  color: #e8eef8;
+}
+#view-changes .change-topic .abbr-term { white-space: nowrap; }
+
+/* Extend the existing small-screen selection line. Warning colours stay intact. */
+@media (min-width: 621px) {
+  .hsr-subnav .seg__btn.active { box-shadow: inset 0 -3px currentColor !important; }
+}
+.bottomnav .bottomnav__btn.active { box-shadow: inset 0 -2px currentColor !important; }
+@media (min-width: 769px) {
+  .topbar__left[data-module] { flex-direction: column; align-items: flex-start; gap: 0; }
+  .topbar__left[data-module]::after {
+    content: attr(data-module);
+    padding-left: 37px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 12px;
+    color: #c5d1dc;
+  }
+}
+@media (max-width: 768px) {
+  .bottomnav__btn[data-module] { padding: 2px !important; line-height: 12px; }
+  .bottomnav__btn[data-module]::after {
+    content: attr(data-module);
+    display: block;
+    font-size: 10px;
+    line-height: 11px;
+  }
+}
+
+/* Keep the original NIHR button width beside its separate help target. */
+@media (min-width: 621px) {
+  .hsr-subnav .abbr-pair > .seg__btn { min-width: max-content; }
+}
