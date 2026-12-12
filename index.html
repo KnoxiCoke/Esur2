@@ -25,6 +25,11 @@
   </div>
 </header>
 
+<nav class="bottomnav">
+  <button class="bottomnav__btn active" data-main-nav="hsr" type="button" data-i18n="nav_hsr">HSR</button>
+  <button class="bottomnav__btn" data-main-nav="changes" type="button" data-i18n="nav_changes">Practice Changes</button>
+</nav>
+
 <div class="sticky-disclaimer" id="stickyDisclaimer">
   <strong data-i18n="disclaimer_line1">Educational tool. Follow local protocols.</strong>
   <span data-i18n="disclaimer_line2">Information only. Clinical decisions should follow local protocols, source documents and clinical judgement. No patient data are stored.</span>
@@ -34,7 +39,7 @@
 
   <!-- HSR MAIN VIEW -->
   <section class="view" id="view-hsr">
-    <h1 class="h1" data-i18n="hsr_title">HSR</h1>
+    <h1 class="h1" tabindex="-1" data-i18n="hsr_title">HSR</h1>
     <p class="p-muted" data-i18n="hsr_subtitle">
       Previous-reaction planning, acute management, empiric switch support, tryptase interpretation and NIHR decision support.
     </p>
@@ -144,6 +149,7 @@
       </div>
 
       <div class="card">
+        <button id="acuteJump" class="acute-nav" type="button" aria-controls="acuteOutput" hidden>Go to result</button>
         <div class="flow-severity-hint acute-severity-hint" id="acuteSeverityHint">
           <div class="flow-severity-hint__scope" data-i18n="acute_severity_scope"></div>
           <div class="flow-severity-hint__row" data-level="mild">
@@ -162,7 +168,8 @@
       </div>
 
       <div class="card card--output">
-        <div class="card__title" data-i18n="acute_output_title">ESUR acute management</div>
+        <div class="card__title" id="acuteResultTitle" tabindex="-1" role="heading" aria-level="2" data-i18n="acute_output_title">ESUR acute management</div>
+        <button id="acuteBack" class="acute-nav" type="button" hidden>Back to selection</button>
         <div class="acute-prompt" id="acutePrompt" role="status" aria-live="polite"></div>
         <div class="output" id="acuteOutput"></div>
       </div>
@@ -338,7 +345,7 @@
 
   <!-- PRACTICE CHANGES -->
   <section class="view" id="view-changes" hidden>
-    <h1 class="h1" data-i18n="changes_title">Practice Changes 2025</h1>
+    <h1 class="h1" tabindex="-1" data-i18n="changes_title">Practice Changes 2025</h1>
     <p class="p-muted" data-i18n="changes_subtitle">
       ESUR-based summary of what changed from ESUR 10.0 (2018) to ESUR 2025. Educational support only.
     </p>
@@ -365,11 +372,6 @@
   </section>
 
 </main>
-
-<nav class="bottomnav">
-  <button class="bottomnav__btn active" data-main-nav="hsr" type="button" data-i18n="nav_hsr">HSR</button>
-  <button class="bottomnav__btn" data-main-nav="changes" type="button" data-i18n="nav_changes">Practice Changes</button>
-</nav>
 
 <script src="./script.js"></script>
 <script src="./abbreviations.js"></script>

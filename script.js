@@ -3644,4 +3644,95 @@ if (stickyDisclaimer) {
   showHsrTab("guidance");
   setBodyMode();
   renderAll();
+  // Package A: UI only
+  function readingArea() {
+    const header = document.querySelector(".topbar");
+    const nav = document.querySelector(".bottomnav");
+    const fixedNote = getComputedStyle(stickyDisclaimer).position === "sticky";
+    return {
+      top: Math.ceil((fixedNote ? stickyDisclaimer : header).getBoundingClientRect().bottom),
+      bottom: fixedNote ? window.innerHeight : Math.floor(nav.getBoundingClientRect().top)
+    };
+  }
+
+  function initAcuteNavigation() {
+    const jump = document.getElementById("acuteJump");
+    if (!jump) return;
+    const back = document.getElementById("acuteBack");
+    const title = document.getElementById("acuteResultTitle");
+    const card = acuteOutput.closest(".card");
+    const lastChoice = () => hsrTabs.acute.querySelector(
+      '#acutePatternCard:not([hidden]) .active:not([hidden])'
+    ) || hsrTabs.acute.querySelector('[data-seg="acuteSeverity"].active');
+
+    function updateJump() {
+      if (views.hsr.hidden || hsrTabs.acute.hidden || acuteOutput.hidden) return;
+      const area = readingArea();
+      const visible = card.getBoundingClientRect().top >= area.top &&
+        title.getBoundingClientRect().bottom <= area.bottom;
+      if (visible && document.activeElement === jump) title.focus({ preventScroll: true });
+      jump.classList.toggle("in-view", visible);
+      // If the chosen row is at the lower edge, reserve a slot in the mobile bar.
+      // Measure the in-flow reference, never the moving button itself.
+      const choice = lastChoice()?.getBoundingClientRect();
+      const dock = !visible && area.bottom < window.innerHeight && choice &&
+        choice.top < area.bottom && choice.bottom > area.top &&
+        document.getElementById("acuteSeverityHint").getBoundingClientRect().top > area.bottom;
+      jump.classList.toggle("at-edge", Boolean(dock));
+    }
+
+    function syncNavigation() {
+      const de = state.lang === "de";
+      jump.textContent = de ? "Zum Ergebnis" : "Go to result";
+      back.textContent = de ? "Zurück zur Auswahl" : "Back to selection";
+      // The existing renderer owns completion, including pattern requirements.
+      jump.hidden = back.hidden = acuteOutput.hidden;
+      updateJump();
+    }
+
+    jump.addEventListener("click", () => {
+      title.focus({ preventScroll: true });
+      window.scrollBy({ top: card.getBoundingClientRect().top - readingArea().top - 10, behavior: "instant" });
+      updateJump();
+    });
+    back.addEventListener("click", () => {
+      const choice = lastChoice();
+      if (!choice) return;
+      choice.focus({ preventScroll: true });
+      choice.scrollIntoView({ block: "center", behavior: "instant" });
+      updateJump();
+    });
+
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-seg], [data-hsr-tab], [data-main-nav], .langswitch__btn, #resetBtn")) {
+        syncNavigation();
+      }
+    });
+    window.addEventListener("scroll", updateJump, { passive: true });
+    window.addEventListener("resize", updateJump);
+    new ResizeObserver(updateJump).observe(hsrTabs.acute);
+    syncNavigation();
+  }
+  initAcuteNavigation();
+
+  // Only explicit main navigation and Reset change the reading position.
+  document.addEventListener("click", event => {
+    if (!event.target.closest("[data-main-nav], #resetBtn")) return;
+    views[state.mainNav].querySelector("h1").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+
+  // Mirror the existing selected classes after rendering, including regenerated modes.
+  function syncSelection() {
+    document.querySelectorAll("[data-main-nav], [data-hsr-tab]").forEach(button => {
+      button.setAttribute("aria-current", String(button.classList.contains("active")));
+    });
+    document.querySelectorAll("[data-seg], .langswitch__btn, [data-change-mode]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+    });
+  }
+  syncSelection();
+  document.addEventListener("click", syncSelection);
+  if (changesSearchInput) changesSearchInput.addEventListener("input", syncSelection);
+  // End Package A
 });

@@ -884,11 +884,6 @@ body.emergency .checklist input[type="checkbox"] {
   .hsr-subnav {
     grid-template-columns: 1fr 1fr;
   }
-.hsr-subnav .seg__btn:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc((100% - 10px) / 2);
-}
   .change-card__header {
     padding: 13px;
   }
@@ -1605,7 +1600,7 @@ body.emergency #hsr-tab-guidance > .card:nth-child(3) .seg__btn.active {
 
 .flow-severity-hint__scope {
   margin: 0 7px 5px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .flow-severity-hint__row {
@@ -1648,11 +1643,12 @@ body.emergency .flow-severity-hint__row.is-selected {
 /* State-aware guidance while one or both F02 choices are missing. */
 #hsr-tab-guidance > .flow-placeholder {
   grid-area: result;
-  min-height: 360px;
+  align-self: start;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 30px;
+  padding: 20px;
   border: 1px solid rgba(148, 176, 214, 0.14);
   border-radius: 16px;
   background:
@@ -1776,8 +1772,8 @@ body.emergency #hsr-tab-guidance .card--output .output li::before {
 #hsr-tab-guidance > .card:nth-child(5) .card__title,
 #hsr-tab-guidance > .card:nth-child(6) .card__title {
   margin-bottom: 6px;
-  color: #8da0b2;
-  font-size: 10.5px;
+  color: #a6bacd;
+  font-size: 13px;
   font-weight: 820;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1785,8 +1781,8 @@ body.emergency #hsr-tab-guidance .card--output .output li::before {
 
 #hsr-tab-guidance > .card:nth-child(5) .output,
 #hsr-tab-guidance > .card:nth-child(6) .output {
-  color: #7f91a2;
-  font-size: 11.5px;
+  color: #a6bacd;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1961,9 +1957,9 @@ input {
 
   .topbar__title {
     gap: 7px;
-    max-width: 190px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.25;
     font-size: 12px;
   }
 
@@ -2025,8 +2021,8 @@ input {
 
   .hsr-subnav .seg__btn {
     padding: 8px 11px !important;
-    min-height: 36px !important;
-    font-size: 11.5px !important;
+    min-height: 40px !important;
+    font-size: 12px !important;
     border-radius: 9px !important;
   }
 
@@ -2045,9 +2041,8 @@ input {
   }
 
   #hsr-tab-guidance > .flow-placeholder {
-    min-height: 170px;
     margin-top: 10px;
-    padding: 22px 18px;
+    padding: 15px;
     border-radius: 13px;
   }
 
@@ -2075,7 +2070,7 @@ input {
 
   #hsr-tab-guidance > .card:nth-child(2) .seg__btn,
   #hsr-tab-guidance > .card:nth-child(3) .seg__btn {
-    min-height: 39px;
+    min-height: 42px;
     padding: 8px 6px !important;
     font-size: 12px !important;
   }
@@ -2145,7 +2140,7 @@ input {
 
 @media (max-width: 430px) {
   .topbar__title {
-    max-width: 154px;
+    gap: 5px;
   }
 
   #hsr-tab-guidance {
@@ -2481,8 +2476,8 @@ input {
 
 #hsr-tab-switch #icmCard .small,
 #hsr-tab-switch #gbcaCard .small {
-  color: #75899c;
-  font-size: 10.5px;
+  color: #a6bacd;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2495,17 +2490,18 @@ input {
 
 #hsr-tab-switch .switch-brand-note {
   margin-top: 14px;
+  font-size: 13px;
 }
 
 #hsr-tab-switch .switch-safety .card__title {
-  color: #8da0b2;
-  font-size: 10.5px;
+  color: #a6bacd;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 
 #hsr-tab-switch .switch-safety .output {
-  color: #7f91a2;
-  font-size: 11.5px;
+  color: #a6bacd;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2701,14 +2697,14 @@ html[lang="de"] #hsr-tab-nihr::before {
 }
 
 #hsr-tab-nihr > .card:nth-child(2) .card__title {
-  color: #8da0b2;
-  font-size: 10.5px;
+  color: #a6bacd;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 
 #hsr-tab-nihr > .card:nth-child(2) .output {
-  color: #7f91a2;
-  font-size: 11.5px;
+  color: #a6bacd;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2775,10 +2771,6 @@ html[lang="de"] #hsr-tab-nihr::before {
     border-radius: 13px;
   }
 
-  #hsr-tab-nihr::before {
-    min-height: 150px;
-  }
-
   #hsr-tab-acute > .card:not(.card--output),
   #hsr-tab-switch > .card:not(.card--output),
   #hsr-tab-tryptase > .card:not(.card--output),
@@ -2800,7 +2792,7 @@ html[lang="de"] #hsr-tab-nihr::before {
   #hsr-tab-acute .seg__btn,
   #hsr-tab-switch .seg__btn,
   #hsr-tab-nihr .seg__btn {
-    min-height: 39px;
+    min-height: 42px;
     padding: 8px 7px;
     font-size: 12px;
   }
@@ -2892,7 +2884,6 @@ html[lang="de"] #hsr-tab-nihr::before {
 }
 
 #view-changes #changesSearch:focus {
-  outline: none;
   border-color: rgba(76, 196, 224, 0.46);
   box-shadow: 0 0 0 3px rgba(76, 196, 224, 0.07) !important;
 }
@@ -3328,3 +3319,146 @@ html[lang="de"] #hsr-tab-nihr::before {
 }
 
 .abbr-tooltip[hidden] { display: none; }
+
+/* F05: keep the selection and the full reference in normal reading order. */
+.acute-nav {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid #4cc4e0;
+  border-radius: 10px;
+  background: #19354e;
+  color: #f2f7fb;
+  font-size: 14px;
+  font-weight: 720;
+}
+
+#acuteJump {
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+}
+
+#acuteJump.in-view { display: none; }
+
+@media (max-width: 768px) {
+  /* Keep the target at a stable offset as it crosses the viewport edge. */
+  #acuteJump.in-view { display: block; visibility: hidden; }
+
+  /* Same button and tab order. Keep its 42 px height and 10 px gap in flow. */
+  .card:has(> #acuteJump.at-edge:not([hidden]))::before {
+    content: "";
+    display: block;
+    height: 52px;
+  }
+
+  body:has(#view-hsr:not([hidden]) #hsr-tab-acute:not([hidden]) #acuteJump.at-edge:not([hidden])) .bottomnav {
+    padding-right: 126px;
+  }
+
+  #acuteJump.at-edge {
+    position: fixed;
+    z-index: 51;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    right: 8px;
+    width: 112px;
+    min-height: 40px;
+    margin: 0;
+    padding: 6px;
+    font-size: 13px;
+  }
+}
+
+#acuteBack {
+  margin-bottom: 12px;
+  background: transparent;
+  border-color: #66839b;
+  font-size: 13px;
+}
+
+.acute-nav:hover { background: #234661; }
+
+/* Header and module navigation */
+.topbar__reset {
+  margin-left: 6px;
+  border-radius: 9px;
+  border-color: #66839b;
+}
+
+@media (max-width: 620px) {
+  .hsr-subnav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .hsr-subnav .seg__btn {
+    grid-column: span 2;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .hsr-subnav .seg__btn:nth-child(-n+2) { grid-column: span 3; }
+
+  .hsr-subnav .seg__btn.active {
+    box-shadow: inset 0 -3px currentColor !important;
+  }
+}
+
+/* Keyboard focus stays separate from the selected fill. */
+body :is(button, input, summary, [role="button"], [tabindex="-1"]):focus-visible {
+  outline: 2px solid #a5d8ff;
+  outline-offset: 2px;
+}
+
+body :is(.langswitch__btn, .change-topic, .hsr-subnav .seg__btn, summary):focus-visible {
+  outline-offset: -2px;
+}
+
+main :focus-visible { scroll-margin-block: 145px 12px; }
+
+#view-hsr .subview .seg__btn:not(.active),
+#view-changes #changesSearch:not(:focus),
+input:not([type="checkbox"]):not(:focus) {
+  border-color: #607c95;
+}
+
+#view-hsr :is(.flow-severity-hint, .nihr-severity-hint__row),
+#view-hsr #hsr-tab-switch .switch-safety .output,
+.abbr-tooltip {
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  main :focus-visible { scroll-margin-block: 72px; }
+  .topbar { padding-block: 5px; }
+  .langswitch { gap: 4px; }
+  .langswitch__btn, .topbar__reset {
+    min-width: 40px;
+    min-height: 40px;
+    font-size: 11px;
+  }
+
+  .topbar__reset { padding-inline: 7px; }
+  .bottomnav__btn,
+  #view-changes .change-detail__mode-btn,
+  #view-changes summary,
+  .checklist label { min-height: 40px; }
+}
+
+/* F05: one spacing rule across the instruction, selector and reference cards. */
+#view-hsr .subview#hsr-tab-acute > .card:not(.card--output) {
+  margin-block: 0;
+  padding-block: 8px;
+}
+
+#acuteSeverityHint { margin-top: 4px; }
+
+/* Switch: omit the inner separator only when the trailing note is empty. */
+#hsr-tab-switch #switchOutput > div:has(+ .hint:last-child:empty) {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+#hsr-tab-switch #switchOutput > .hint:last-child:empty { margin-top: 0 !important; }
